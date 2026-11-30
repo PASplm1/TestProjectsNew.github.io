@@ -364,7 +364,7 @@ function loc(o){
 }
 
 /* ---------- скрытый режим PAS ---------- */
-function tt(){const n=Date.now();tc=n-tl<600?tc+1:1;tl=n;if(tc>=3&&/^pas/i.test(name)){tc=0;AP.dock=1;dock()}}
+function tt(){const n=Date.now();tc=n-tl<600?tc+1:1;tl=n;if(tc>=3&&/^pas$/i.test(String(name).trim())){tc=0;AP.dock=1;dock()}}
 function hideDock(){AP.dock=0;dock()}
 function apT(){AP.on=!AP.on;dock();auto()}
 let dkA=null;
