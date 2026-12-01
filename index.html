@@ -8,16 +8,22 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{--r:32px;--rc:38px;--bg:#f4f4f1;--fg:#171717;--mu:#84847e;--cd:#fff;--ln:#e4e4df;--lt:#ebe8dc;--dk:#6f8f63;--hl:#2f7bff;--pt:max(16px,env(safe-area-inset-top));--pb:max(16px,env(safe-area-inset-bottom));--glass:rgba(244,244,241,.48);--glass2:rgba(255,255,255,.4);--glassb:rgba(255,255,255,.55);--glassin:rgba(255,255,255,.6);color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f0f10;--fg:#f1f1ee;--mu:#8b8b86;--cd:#1a1a1b;--ln:#2a2a2c;--lt:#d3d1c4;--dk:#587050;--glass:rgba(24,24,27,.5);--glass2:rgba(255,255,255,.05);--glassb:rgba(255,255,255,.14);--glassin:rgba(255,255,255,.09);color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#f1f1ee;--mu:#8b8b86;--cd:#1a1a1b;--ln:#2a2a2c;--lt:#d3d1c4;--dk:#587050;--glass:rgba(24,24,27,.5);--glass2:rgba(255,255,255,.05);--glassb:rgba(255,255,255,.14);--glassin:rgba(255,255,255,.09);color-scheme:dark}}
 html{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 body{--m:max(var(--pt),var(--pb));position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;margin:0;text-align:center;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:var(--pt) 16px var(--pb)}
 main{width:min(100%,440px)}
-.gw{--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.3);position:fixed;inset:0;z-index:1;pointer-events:none}
+.gw{--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.5);position:fixed;inset:0;z-index:1;pointer-events:none}
 .gw>.gu,.gw>.bd,.gw>.gl{position:absolute;left:calc(50% - var(--bw)/2);width:var(--bw);max-width:var(--bw);pointer-events:auto}
 .gw>.gu{bottom:calc(100% - var(--bt))}
 .gw>.bd{top:var(--bt);height:var(--bw)}
 .gw>.gl{top:calc(var(--bt) + var(--bw))}
 .gw>.gu .chr{position:relative;z-index:1;margin-bottom:-12px}
+/* заголовок экрана + кнопка сообщений на одной линии слева; миниатюра сообщения — под кнопкой */
+.hd{position:relative}
+.hd h1{padding:0 48px}
+.chr.tt{position:absolute;left:0;top:1px;width:auto}
+.chr.tt .bub{position:absolute;left:0;top:calc(100% + 10px);z-index:3;width:max-content;max-width:min(260px,calc(100vw - 64px));border-radius:5px 17px 17px 17px;transform-origin:0 0}
+.chr.tt .bub::before{left:13px;bottom:auto;top:-6px;width:12px;height:8px;clip-path:polygon(50% 0,100% 100%,0 100%)}
 body.cm .cb,body.co .cb{opacity:0}
 h1{font-size:28px;font-weight:700;margin:0 0 2px;letter-spacing:-.025em}
 .c{display:flex;flex-direction:column;gap:12px}
@@ -125,15 +131,15 @@ em{position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:var(-
 .sm.snd{width:42px;height:42px;padding:0;flex:none;border-radius:50%;background:#2f7bff;color:#fff;border-color:#2f7bff;display:grid;place-items:center}
 .snd svg{width:18px;height:18px}
 /* подсветка хода: свет исходит из середины поля и рассеивается в сторону того, чей ход */
-#glow{--ga:1;--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.3);position:fixed;inset:0;z-index:0;pointer-events:none;
+#glow{--ga:1;--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.5);position:fixed;inset:0;z-index:0;pointer-events:none;
 --gh:rgb(255 255 255/calc(var(--ga)*0.7)) 0%,rgb(255 255 255/calc(var(--ga)*0.56)) 18%,rgb(255 255 255/calc(var(--ga)*0.385)) 38%,rgb(255 255 255/calc(var(--ga)*0.21)) 58%,rgb(255 255 255/calc(var(--ga)*0.084)) 78%,rgb(255 255 255/calc(var(--ga)*0.021)) 92%,rgb(255 255 255/0) 100%;
 --gl:rgb(255 255 255/calc(var(--ga)*0.75)) 0%,rgb(255 255 255/calc(var(--ga)*0.6)) 18%,rgb(255 255 255/calc(var(--ga)*0.413)) 38%,rgb(255 255 255/calc(var(--ga)*0.225)) 58%,rgb(255 255 255/calc(var(--ga)*0.09)) 78%,rgb(255 255 255/calc(var(--ga)*0.022)) 92%,rgb(255 255 255/0) 100%}
 @media(prefers-color-scheme:dark){#glow{--ga:.46}}
-#glow i{position:absolute;inset:0;opacity:0;transform:scale(.9);transform-origin:50% var(--sy);transition:opacity 3.2s cubic-bezier(.42,0,.58,1),transform 3.2s cubic-bezier(.42,0,.58,1)}
-/* круглое гало во все стороны + вытянутый «хвост» в сторону того, чей ход; края градиентов затухают в ноль, чёткой границы нет */
-#glow .gt{--sy:calc(var(--bt) + var(--bw)*.4);background:radial-gradient(circle calc(var(--bw)*1.05) at 50% var(--sy),var(--gh)),radial-gradient(ellipse calc(var(--bw)*.7) calc(var(--sy)*.78) at 50% calc(var(--sy)*.7),var(--gl))}
-#glow .gb{--sy:calc(var(--bt) + var(--bw)*.6);background:radial-gradient(circle calc(var(--bw)*1.05) at 50% var(--sy),var(--gh)),radial-gradient(ellipse calc(var(--bw)*.7) calc((100% - var(--sy))*.78) at 50% calc(var(--sy) + (100% - var(--sy))*.3),var(--gl))}
-body[data-turn=op] #glow .gt,body[data-turn=me] #glow .gb{opacity:1;transform:none}
+#glow i{position:absolute;inset:0;opacity:0;will-change:opacity;transition:opacity 2.2s cubic-bezier(.42,0,.58,1)}
+/* источник — у «своего» края поля: свет моего хода не доходит до соперника, свет соперника — до меня */
+#glow .gt{--sy:calc(var(--bt) + var(--bw)*.22);background:radial-gradient(circle calc(var(--bw)*.62) at 50% var(--sy),var(--gh)),radial-gradient(ellipse calc(var(--bw)*.72) calc(var(--sy)*.7) at 50% calc(var(--sy)*.55),var(--gl))}
+#glow .gb{--sy:calc(var(--bt) + var(--bw)*.78);background:radial-gradient(circle calc(var(--bw)*.62) at 50% var(--sy),var(--gh)),radial-gradient(ellipse calc(var(--bw)*.72) calc((100% - var(--sy))*.7) at 50% calc(var(--sy) + (100% - var(--sy))*.45),var(--gl))}
+body[data-turn=op] #glow .gt,body[data-turn=me] #glow .gb{opacity:1;transition-duration:1.3s}
 @media(prefers-reduced-motion:reduce){#glow i{transition-duration:.6s}}
 /* читаемость надписей и кнопок на игровом экране поверх света */
 .gw{text-shadow:0 1px 2px rgba(0,0,0,.38),0 2px 12px rgba(0,0,0,.32)}
@@ -412,10 +418,10 @@ function kick(){
 function kickNo(y){const d=$('#km');d&&d.remove();if(y&&S&&S.you===0&&S.pl[1])send({t:'kick'})}
 
 /* ---------- чат ---------- */
-function chatRow(){
+function chatRow(tt){
   if(LG&&typeof botChatSend!=='function')return '';
   const op=S&&S.pl[1-S.you],b=CH.bub,u=CH.unread;
-  return `<div class="chr"><button class="sm cb" ${op?'':'disabled'} onclick="chatOpen(this)" aria-label="Сообщения">${ICON}${u?`<span class="nb">${u>9?'9+':u}</span>`:''}</button>${b?`<div class="bub" onclick="chatOpen(this)"><span>${esc(b.x)}</span></div>`:''}</div>`;
+  return `<div class="chr${tt?' tt':''}"><button class="sm cb" ${op?'':'disabled'} onclick="chatOpen(this)" aria-label="Сообщения">${ICON}${u?`<span class="nb">${u>9?'9+':u}</span>`:''}</button>${b?`<div class="bub" onclick="chatOpen(this)"><span>${esc(b.x)}</span></div>`:''}</div>`;
 }
 function chatHead(){
   const op=S&&S.pl[1-S.you];if(!op)return;
@@ -423,7 +429,7 @@ function chatHead(){
   $('#cws').textContent=op.on?'в сети':'не в сети';
 }
 function cupd(){
-  document.querySelectorAll('.chr').forEach(e=>e.outerHTML=chatRow());
+  document.querySelectorAll('.chr').forEach(e=>e.outerHTML=chatRow(e.classList.contains('tt')));
   chatHead();
 }
 function canRise(){return !rm()&&!CH.a&&!$('#cw').hidden&&!!$('#ci')}
@@ -626,7 +632,7 @@ function lobby(me,op){
   pb=null;pd=[];lm=null;
   const bt=c=>`<button class="${me.c===c?'on':''}" ${op&&op.c===c?'disabled':''} onclick="send({t:'color',c:'${c}'})">${nm(c)}</button>`,
   row=(p,k)=>`<div class="row ${p?'':'w'}"><span class="dot ${p&&p.on?'on':''}"></span><b>${p?esc(p.n):'Ждём соперника…'}</b><i>${p?nm(p.c):''}</i>${p&&k&&S.you===0?'<button class="sm" onclick="kick()">Выгнать</button>':''}</div>`;
-  show(`<div class="c"><h1>${S.you?'Вы гость':'Вы хост'}</h1>${row(me)}${row(op,1)}${chatRow()}${S.note?`<p class="m">${esc(S.note)}</p>`:''}<p class="m">Выберите цвет</p><div class="two sl">${bt('w')}${bt('b')}</div><a onclick="leave()">Выйти</a></div>`,'lobby');
+  show(`<div class="c"><div class="hd"><h1>${S.you?'Вы гость':'Вы хост'}</h1>${chatRow(1)}</div>${row(me)}${row(op,1)}${S.note?`<p class="m">${esc(S.note)}</p>`:''}<p class="m">Выберите цвет</p><div class="two sl">${bt('w')}${bt('b')}</div><a onclick="leave()">Выйти</a></div>`,'lobby');
 }
 function game(me,op){
   const play=S.ph==='play',mine=play&&S.turn===me.c,flip=me.c==='b',Lg=mine?S.L:[];
@@ -641,7 +647,7 @@ function game(me,op){
   const cn=c=>S.b.filter((p,i)=>p&&p.toLowerCase()===c&&!S.dead.includes(i)).length,
   bar=(p,a,m)=>`<div class="bar ${a?'a':''}">${LG?'':`<span class="dot ${p.on?'on':''}"></span>`}<span class="ch ${p.c}"></span><b ${m?'onclick="tt()"':''}>${esc(p.n)}</b><span class="cnt">${cn(p.c)}</span></div>`,
   st=!play?'':mine?'Ваш ход':LG?'Бот думает…':'Ход: '+esc(op.n),
-  ov=play?'':`<div class="ov"><div class="c"><h1>${S.win===me.c?'Вы победили':'Победа: '+esc(op.n)}</h1><p class="m">Время партии ${fmt(S.el)}</p>${chatRow()}<button onclick="send({t:'reset'})">Заново</button><a onclick="leave()">Выйти</a></div></div>`;
+  ov=play?'':`<div class="ov"><div class="c"><div class="hd"><h1>${S.win===me.c?'Вы победили':'Победа: '+esc(op.n)}</h1>${chatRow(1)}</div><p class="m">Время партии ${fmt(S.el)}</p><button onclick="send({t:'reset'})">Заново</button><a onclick="leave()">Выйти</a></div></div>`;
   const html=`<div class="gw"><div class="gu">${chatRow()}<div class="top tl"><div class="lc">${bar(op,play&&!mine)}</div><div class="rt">${S.you===0&&!LG?'<button class="sm" onclick="kick()">Выгнать</button>':''}<time id="tm"></time></div></div></div><div class="bd">${h}</div><div class="gl"><div class="top">${bar(me,mine,1)}<span class="st">${st}</span></div><div class="c"><a onclick="leave()">Выйти</a></div></div></div>${ov}`;
   const sg=[flip,me.n,op.n,me.c,op.c,S.you,LG?1:0].join('|');
   if(play&&sg===sig&&SQ[0]&&SQ[0].isConnected&&!$('.ov'))patch(tg,fr,d,mine,me,op,cn,st);
