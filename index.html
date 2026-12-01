@@ -12,7 +12,7 @@
 html{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 body{--m:max(var(--pt),var(--pb));position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;margin:0;text-align:center;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:var(--pt) 16px var(--pb)}
 main{width:min(100%,440px)}
-.gw{--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.5);position:fixed;inset:0;z-index:1;pointer-events:none}
+.gw{--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.45);position:fixed;inset:0;z-index:1;pointer-events:none}
 .gw>.gu,.gw>.bd,.gw>.gl{position:absolute;left:calc(50% - var(--bw)/2);width:var(--bw);max-width:var(--bw);pointer-events:auto}
 .gw>.gu{bottom:calc(100% - var(--bt))}
 .gw>.bd{top:var(--bt);height:var(--bw)}
@@ -131,7 +131,7 @@ em{position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:var(-
 .sm.snd{width:42px;height:42px;padding:0;flex:none;border-radius:50%;background:#2f7bff;color:#fff;border-color:#2f7bff;display:grid;place-items:center}
 .snd svg{width:18px;height:18px}
 /* подсветка хода: свет исходит из середины поля и рассеивается в сторону того, чей ход */
-#glow{--ga:1;--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.5);position:fixed;inset:0;z-index:0;pointer-events:none;
+#glow{--ga:1;--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.45);position:fixed;inset:0;z-index:0;pointer-events:none;
 --gh:rgb(255 255 255/calc(var(--ga)*0.7)) 0%,rgb(255 255 255/calc(var(--ga)*0.56)) 18%,rgb(255 255 255/calc(var(--ga)*0.385)) 38%,rgb(255 255 255/calc(var(--ga)*0.21)) 58%,rgb(255 255 255/calc(var(--ga)*0.084)) 78%,rgb(255 255 255/calc(var(--ga)*0.021)) 92%,rgb(255 255 255/0) 100%;
 --gl:rgb(255 255 255/calc(var(--ga)*0.75)) 0%,rgb(255 255 255/calc(var(--ga)*0.6)) 18%,rgb(255 255 255/calc(var(--ga)*0.413)) 38%,rgb(255 255 255/calc(var(--ga)*0.225)) 58%,rgb(255 255 255/calc(var(--ga)*0.09)) 78%,rgb(255 255 255/calc(var(--ga)*0.022)) 92%,rgb(255 255 255/0) 100%}
 @media(prefers-color-scheme:dark){#glow{--ga:.46}}
