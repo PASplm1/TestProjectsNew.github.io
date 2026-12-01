@@ -124,12 +124,27 @@ em{position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:var(-
 .cf input{text-align:left;padding:11px 16px;border-radius:var(--r);min-width:0;flex:1;background:var(--glassin)}
 .sm.snd{width:42px;height:42px;padding:0;flex:none;border-radius:50%;background:#2f7bff;color:#fff;border-color:#2f7bff;display:grid;place-items:center}
 .snd svg{width:18px;height:18px}
+/* подсветка хода: свет исходит из середины поля и рассеивается в сторону того, чей ход */
+#glow{--ga:1;--bw:min(100vw - 32px,440px);--bt:calc(var(--m) + (100% - 2*var(--m) - var(--bw))*.3);position:fixed;inset:0;z-index:0;pointer-events:none;
+--gh:rgb(255 255 255/calc(var(--ga)*0.7)) 0%,rgb(255 255 255/calc(var(--ga)*0.56)) 18%,rgb(255 255 255/calc(var(--ga)*0.385)) 38%,rgb(255 255 255/calc(var(--ga)*0.21)) 58%,rgb(255 255 255/calc(var(--ga)*0.084)) 78%,rgb(255 255 255/calc(var(--ga)*0.021)) 92%,rgb(255 255 255/0) 100%;
+--gl:rgb(255 255 255/calc(var(--ga)*0.75)) 0%,rgb(255 255 255/calc(var(--ga)*0.6)) 18%,rgb(255 255 255/calc(var(--ga)*0.413)) 38%,rgb(255 255 255/calc(var(--ga)*0.225)) 58%,rgb(255 255 255/calc(var(--ga)*0.09)) 78%,rgb(255 255 255/calc(var(--ga)*0.022)) 92%,rgb(255 255 255/0) 100%}
+@media(prefers-color-scheme:dark){#glow{--ga:.46}}
+#glow i{position:absolute;inset:0;opacity:0;transform:scale(.9);transform-origin:50% var(--sy);transition:opacity 3.2s cubic-bezier(.42,0,.58,1),transform 3.2s cubic-bezier(.42,0,.58,1)}
+/* круглое гало во все стороны + вытянутый «хвост» в сторону того, чей ход; края градиентов затухают в ноль, чёткой границы нет */
+#glow .gt{--sy:calc(var(--bt) + var(--bw)*.4);background:radial-gradient(circle calc(var(--bw)*1.05) at 50% var(--sy),var(--gh)),radial-gradient(ellipse calc(var(--bw)*.7) calc(var(--sy)*.78) at 50% calc(var(--sy)*.7),var(--gl))}
+#glow .gb{--sy:calc(var(--bt) + var(--bw)*.6);background:radial-gradient(circle calc(var(--bw)*1.05) at 50% var(--sy),var(--gh)),radial-gradient(ellipse calc(var(--bw)*.7) calc((100% - var(--sy))*.78) at 50% calc(var(--sy) + (100% - var(--sy))*.3),var(--gl))}
+body[data-turn=op] #glow .gt,body[data-turn=me] #glow .gb{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){#glow i{transition-duration:.6s}}
+/* читаемость надписей и кнопок на игровом экране поверх света */
+.gw{text-shadow:0 1px 2px rgba(0,0,0,.38),0 2px 12px rgba(0,0,0,.32)}
+.gw button,.gw .sm.cb{text-shadow:none;box-shadow:0 4px 16px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.22)}
 @keyframes bin{from{opacity:0;transform:translateX(-10px) scale(.2)}}
 @keyframes bgin{from{background-color:transparent}}
 @keyframes pop2{from{opacity:0;transform:translateY(6px) scale(.97)}}
 </style>
 </head>
 <body>
+<div id="glow" aria-hidden="true"><i class="gt"></i><i class="gb"></i></div>
 <main id="app"></main>
 <div id="dock" hidden><button id="ap" onclick="apT()">▶&#xFE0E;</button><select id="al" onchange="AP.lv=+this.value"><option value="1" selected>Средний</option><option value="2">Сложный</option><option value="3">Непобедимый</option></select><button class="x" onclick="hideDock()">✕</button></div>
 
@@ -304,6 +319,7 @@ const slInit=keep=>A.querySelectorAll('.seg,.sl').forEach((c,i)=>slPlace(c,keep&
 addEventListener('resize',()=>document.querySelectorAll('.seg,.sl').forEach(c=>slPlace(c,null,1)));
 let scr='';
 function show(html,key){
+  if(key!=='game')document.body.dataset.turn='';
   const old=A.firstElementChild,keep=key===scr?[...A.querySelectorAll('.seg,.sl')].map(c=>{const t=c.querySelector('.th');return t?slGeo(t):null}):null;
   if(!old||key===scr||rm()){A.innerHTML=html;scr=key;if(key!=='game'){SQ=[];sig=''}slInit(keep);return}
   scr=key;SQ=[];sig='';
@@ -602,6 +618,7 @@ function auto(){
 function draw(){
   const me=S.pl[S.you],op=S.pl[1-S.you];
   if(!me)return;
+  document.body.dataset.turn=S.ph==='play'?(S.turn===me.c?'me':'op'):'';
   S.ph==='lobby'?lobby(me,op):game(me,op);chatHead();
   dock();
 }
