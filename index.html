@@ -100,12 +100,13 @@ em{position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:var(-
 .hn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
 .hn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hn i{font-size:12px}
 .clw{flex:1;min-height:0;position:relative;overflow:hidden}
-.cl{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.cl{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 0;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.cl::after{content:"";flex:none;height:2px}
 .cl::-webkit-scrollbar{display:none}
 .cx{width:38px;height:38px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
 .cx svg{width:14px;height:14px}
 .cl:empty::before{content:"Напишите первое сообщение";margin:auto;color:var(--mu);font-size:14px}
-.mg{max-width:78%;padding:9px 14px;border-radius:20px;font-size:15px;line-height:1.35;word-break:break-word;animation:pop2 .22s ease-out both}
+.mg{flex:none;max-width:78%;padding:9px 14px;border-radius:20px;font-size:15px;line-height:1.35;word-break:break-word;animation:pop2 .22s ease-out both}
 .mg.o{align-self:flex-start;background:rgba(44,44,52,.9);color:#f4f4f2;border-bottom-left-radius:6px;box-shadow:0 1px 2px #0002,inset 0 0 0 1px rgba(255,255,255,.08)}
 .mg.me{align-self:flex-end;background:linear-gradient(180deg,#3d8bff,#2f7bff);color:#fff;border-bottom-right-radius:6px}
 .mg.nt{border-radius:20px}.mg.sm2{margin-top:-6px}
@@ -370,23 +371,25 @@ function cupd(){
   document.querySelectorAll('.chr').forEach(e=>e.outerHTML=chatRow());
   chatHead();
 }
+function canRise(){return !rm()&&!CH.a&&!$('#cw').hidden&&!!$('#ci')}
 function addMsg(m,fast){
-  const l=$('#cl'),near=l.scrollHeight-l.scrollTop-l.clientHeight<80,d=document.createElement('div'),pv=l.lastElementChild,me=S&&m.f===S.you?1:0;
+  const l=$('#cl'),near=l.scrollHeight-l.scrollTop-l.clientHeight<80,d=document.createElement('div'),pv=l.lastElementChild,me=S&&m.f===S.you?1:0,rs=!!me&&!fast&&canRise();
   d.className='mg '+(me?'me':'o');d.dataset.f=me;d.textContent=m.x;
+  if(rs)d.style.animation='none';
   if(pv&&pv.dataset.f===String(me)){pv.classList.add('nt');d.classList.add('sm2')}
   if(fast)d.style.animation='none';
   const pre=fast||rm()?[]:[...l.children].map(e=>[e,e.getBoundingClientRect().top]);
   l.appendChild(d);
   if(near||me)l.scrollTop=l.scrollHeight;
   pre.forEach(([e,t])=>{const dy=t-e.getBoundingClientRect().top;if(Math.abs(dy)>1)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.25,1)'})});
-  if(me&&!fast)rise(d);
+  if(rs)rise(d);
 }
 function rise(d){
-  const ci=$('#ci');if(rm()||CH.a||$('#cw').hidden||!ci)return;
+  const ci=$('#ci');if(!ci)return;
   const a=d.getBoundingClientRect(),b=ci.getBoundingClientRect(),g=document.createElement('div'),dy=b.top+b.height/2-(a.top+a.height/2);
   g.className=d.className;g.textContent=d.textContent;
-  g.style.cssText=`position:fixed;margin:0;max-width:none;animation:none;pointer-events:none;z-index:1;left:${a.left}px;top:${a.top}px;width:${a.width}px`;
-  d.style.animation='none';d.style.visibility='hidden';
+  g.style.cssText=`position:fixed;margin:0;max-width:none;animation:none;pointer-events:none;z-index:1;text-align:left;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
+  d.style.visibility='hidden';
   $('#cw').appendChild(g);
   g.animate([{transform:`translateY(${dy}px) scale(.86)`,opacity:0},{opacity:1,offset:.3},{transform:'translateY(0) scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.25,1)'}).onfinish=()=>{d.style.visibility='';g.remove()};
 }
