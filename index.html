@@ -35,6 +35,7 @@ button:active:not(:disabled),select:active{transform:scale(1.04)}
 a,select{display:inline-block;transition:transform .3s cubic-bezier(.22,.61,.36,1);-webkit-tap-highlight-color:transparent}
 a:active{transform:scale(1.05)}
 button:disabled{opacity:.3}
+button.alt{background:none;color:var(--fg);border-color:var(--ln)}
 .card{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:var(--cd);color:var(--fg);border-color:var(--ln);padding:18px}
 .card b{font-size:18px}.card span{color:var(--mu);font-weight:400;font-size:14px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--cd);border:1px solid var(--ln);border-radius:var(--r);padding:4px}
@@ -126,6 +127,7 @@ em{position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:var(-
 .mg.o{align-self:flex-start;background:rgba(44,44,52,.9);color:#f4f4f2;border-bottom-left-radius:6px;box-shadow:0 1px 2px #0002,inset 0 0 0 1px rgba(255,255,255,.08)}
 .mg.me{align-self:flex-end;background:linear-gradient(180deg,#3d8bff,#2f7bff);color:#fff;border-bottom-right-radius:6px}
 .mg.nt{border-radius:20px}.mg.sm2{margin-top:-6px}
+.mg.sv{align-self:center;max-width:92%;background:var(--glass2);color:var(--mu);font-size:13px;text-align:center;border-radius:14px;box-shadow:inset 0 0 0 1px var(--glassb)}
 .cf{gap:8px;padding:10px}
 .cf input{text-align:left;padding:11px 16px;border-radius:var(--r);min-width:0;flex:1;background:var(--glassin)}
 .sm.snd{width:42px;height:42px;padding:0;flex:none;border-radius:50%;background:#2f7bff;color:#fff;border-color:#2f7bff;display:grid;place-items:center}
@@ -311,22 +313,45 @@ let slWant=null;
 const slGeo=b=>({left:b.offsetLeft,top:b.offsetTop,width:b.offsetWidth,height:b.offsetHeight});
 const slSet=(t,o)=>{t.style.left=o.left+'px';t.style.top=o.top+'px';t.style.width=o.width+'px';t.style.height=o.height+'px'};
 function slPulse(t){if(rm())return;t.animate([{transform:'scale(1)'},{transform:'scale(1.28)',offset:.45},{transform:'scale(1)'}],{duration:560,easing:'ease-in-out'})}
-function slPlace(c,from,instant){
-  const on=c.querySelector('button.on');let t=c.querySelector('.th');
-  if(!on){t&&t.remove();return}
+let slG=null;
+function slGrow(t,b,el){
+  const mu=getComputedStyle(document.documentElement).getPropertyValue('--mu').trim(),end=getComputedStyle(b).color;
+  const a=t.animate([{transform:'scale(.04)'},{transform:'scale(1.05)',offset:.6},{transform:'scale(1)'}],{duration:520,easing:'cubic-bezier(.3,.7,.3,1)'});
+  const k=b.animate([{color:mu},{color:mu,offset:.3},{color:end}],{duration:520,easing:'ease-out'});
+  if(el){a.currentTime=el;k.currentTime=el}
+}
+/* отмена выбора: плашка схлопывается в точку, текст кнопки возвращает цвет */
+function slShrink(c,f){
+  const g=document.createElement('div'),bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  g.className='th x';c.prepend(g);slSet(g,f);
+  const b=[...c.querySelectorAll('button')].find(x=>x.offsetLeft===f.left&&x.offsetTop===f.top);
+  if(b)b.animate([{color:bg},{color:bg,offset:.4},{color:getComputedStyle(b).color}],{duration:360,easing:'ease-in'});
+  g.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.04)',opacity:0}],{duration:360,easing:'cubic-bezier(.4,0,.7,.3)'}).onfinish=()=>g.remove();
+}
+function slPlace(c,from,instant,grow){
+  const on=c.querySelector('button.on');let t=c.querySelector('.th:not(.x)');
+  if(!on){t&&t.remove();if(from&&!instant&&!rm())slShrink(c,from);return}
   const to=slGeo(on);
-  if(!t){t=document.createElement('div');t.className='th';c.prepend(t);slSet(t,from||to)}
+  if(!t){t=document.createElement('div');t.className='th';c.prepend(t);slSet(t,from||to);
+    /* первый выбор: плашка плавно вырастает из точки; если пришло обновление посреди роста — анимация продолжается */
+    const ix=[...A.querySelectorAll('.seg,.sl')].indexOf(c),bi=[...c.querySelectorAll('button')].indexOf(on),
+      grew=slG&&slG.c===ix&&slG.b===bi&&Date.now()-slG.t<520;
+    if(!instant&&!rm()&&((grow&&!from)||grew)){
+      if(!grew)slG={c:ix,b:bi,t:Date.now()};
+      slWant=null;slGrow(t,on,grew?Date.now()-slG.t:0);return;
+    }
+  }
   if(instant){t.classList.remove('mv');slSet(t,to);return}
   if(from){t.classList.remove('mv');slSet(t,from);void t.offsetWidth}
   t.classList.add('mv');slSet(t,to);
   if(slWant&&Date.now()-slWant.t<1000&&slWant.c===[...A.querySelectorAll('.seg,.sl')].indexOf(c)){slWant=null;slPulse(t)}
 }
-const slInit=keep=>A.querySelectorAll('.seg,.sl').forEach((c,i)=>slPlace(c,keep&&keep[i]));
+const slInit=keep=>A.querySelectorAll('.seg,.sl').forEach((c,i)=>slPlace(c,keep&&keep[i],0,!!keep&&!keep[i]));
 addEventListener('resize',()=>document.querySelectorAll('.seg,.sl').forEach(c=>slPlace(c,null,1)));
 let scr='';
 function show(html,key){
   if(key!=='game')document.body.dataset.turn='';
-  const old=A.firstElementChild,keep=key===scr?[...A.querySelectorAll('.seg,.sl')].map(c=>{const t=c.querySelector('.th');return t?slGeo(t):null}):null;
+  const old=A.firstElementChild,keep=key===scr?[...A.querySelectorAll('.seg,.sl')].map(c=>{const t=c.querySelector('.th:not(.x)');return t?slGeo(t):null}):null;
   if(!old||key===scr||rm()){A.innerHTML=html;scr=key;if(key!=='game'){SQ=[];sig=''}slInit(keep);return}
   scr=key;SQ=[];sig='';
   const r=A.getBoundingClientRect(),g=document.createElement('div');
@@ -440,10 +465,11 @@ function kickNo(y){const d=$('#km');d&&d.remove();if(y&&S&&S.you===0&&S.pl[1])se
 function chatRow(tt){
   if(LG&&typeof botChatSend!=='function')return '';
   const op=S&&S.pl[1-S.you],b=CH.bub,u=CH.unread;
-  return `<div class="chr${tt?' tt':''}"><button class="sm cb" ${op?'':'disabled'} onclick="chatOpen(this)" aria-label="Сообщения">${ICON}${u?`<span class="nb">${u>9?'9+':u}</span>`:''}</button>${b?`<div class="bub" onclick="chatOpen(this)"><span>${esc(b.x)}</span></div>`:''}</div>`;
+  return `<div class="chr${tt?' tt':''}"><button class="sm cb" ${op||CH.list.length?'':'disabled'} onclick="chatOpen(this)" aria-label="Сообщения">${ICON}${u?`<span class="nb">${u>9?'9+':u}</span>`:''}</button>${b?`<div class="bub" onclick="chatOpen(this)"><span>${esc(b.x)}</span></div>`:''}</div>`;
 }
 function chatHead(){
-  const op=S&&S.pl[1-S.you];if(!op)return;
+  const op=S&&S.pl[1-S.you];
+  if(!op){$('#cwn').textContent='Сообщения';$('#cwa').textContent='С';$('#cws').textContent='';return}
   $('#cwn').textContent=op.n;$('#cwa').textContent=(Array.from(String(op.n).trim())[0]||'?').toUpperCase();
   $('#cws').textContent=op.on?'в сети':'не в сети';
 }
@@ -453,10 +479,10 @@ function cupd(){
 }
 function canRise(){return !rm()&&!CH.a&&!$('#cw').hidden&&!!$('#ci')}
 function addMsg(m,fast){
-  const l=$('#cl'),near=l.scrollHeight-l.scrollTop-l.clientHeight<80,d=document.createElement('div'),pv=l.lastElementChild,me=S&&m.f===S.you?1:0,rs=!!me&&!fast&&canRise();
-  d.className='mg '+(me?'me':'o');d.dataset.f=me;d.textContent=m.x;
+  const l=$('#cl'),near=l.scrollHeight-l.scrollTop-l.clientHeight<80,d=document.createElement('div'),pv=l.lastElementChild,me=S&&m.f===S.you?1:0,sv=m.f===-1,kind=sv?'s':String(me),rs=!!me&&!fast&&canRise();
+  d.className='mg '+(sv?'sv':me?'me':'o');d.dataset.f=kind;d.textContent=(sv?'Сервер: ':'')+m.x;
   if(rs)d.style.animation='none';
-  if(pv&&pv.dataset.f===String(me)){pv.classList.add('nt');d.classList.add('sm2')}
+  if(!sv&&pv&&pv.dataset.f===kind){pv.classList.add('nt');d.classList.add('sm2')}
   if(fast)d.style.animation='none';
   const pre=fast||rm()?[]:[...l.children].map(e=>[e,e.getBoundingClientRect().top]);
   l.appendChild(d);
@@ -485,7 +511,7 @@ function chatIn(m){
   CH.list.push(m);if(CH.list.length>50)CH.list.shift();
   if(!$('#cw').hidden)return addMsg(m);
   if(S&&m.f===S.you)return;
-  CH.unread++;CH.bub={n:m.n,x:m.x};
+  CH.unread++;CH.bub={n:m.n,x:(m.f===-1?'Сервер: ':'')+m.x};
   clearTimeout(CH.tm);CH.tm=setTimeout(()=>{const cur=CH.bub;bubOut(()=>{if(CH.bub===cur){CH.bub=null;cupd()}})},8000);cupd();
 }
 function chatBtn(){return CH.ov&&A.querySelector('.ov .cb')||A.querySelector('.tl .cb')||A.querySelector('.chr .cb')}
@@ -504,7 +530,7 @@ function chatFx(open,btn){
   as[0].onfinish=()=>{if(CH.a!==tok)return;CH.a=null;tok.cancel();if(!open)chatHide()};
 }
 function chatOpen(el){
-  const op=S&&S.pl[1-S.you];if(!op)return;
+  const op=S&&S.pl[1-S.you];if(!op&&!CH.list.length)return;
   const w=$('#cw');if(CH.a){CH.a.cancel();CH.a=null}
   CH.ov=!!(el&&el.closest&&el.closest('.ov'));
   CH.unread=0;CH.bub=null;clearTimeout(CH.tm);cupd();
@@ -649,9 +675,12 @@ function draw(){
 }
 function lobby(me,op){
   pb=null;pd=[];lm=null;
-  const bt=c=>`<button class="${me.c===c?'on':''}" ${op&&op.c===c?'disabled':''} onclick="send({t:'color',c:'${c}'})">${nm(c)}</button>`,
+  const bt=c=>`<button class="${me.c===c?'on':''}" ${op&&op.c===c?'disabled':''} onclick="send({t:'color',c:'${me.c===c?'':c}'})">${nm(c)}</button>`,
   row=(p,k)=>`<div class="row ${p?'':'w'}"><span class="dot ${p&&p.on?'on':''}"></span><b>${p?esc(p.n):'Ждём соперника…'}</b><i>${p?nm(p.c):''}</i>${p&&k&&S.you===0?'<button class="sm" onclick="kick()">Выгнать</button>':''}</div>`;
-  show(`<div class="c"><div class="hd"><h1>${S.you?'Вы гость':'Вы хост'}</h1>${chatRow(1)}</div>${row(me)}${row(op,1)}${S.note?`<p class="m">${esc(S.note)}</p>`:''}<p class="m">Выберите цвет</p><div class="two sl">${bt('w')}${bt('b')}</div><a onclick="leave()">Выйти</a></div>`,'lobby');
+  const rs=S.rs,pick=!rs?`<p class="m">Выберите цвет</p><div class="seg">${bt('w')}${bt('b')}</div>`
+    :S.you===0?`<p class="m">Партия была прервана</p><p class="m" style="margin-top:0">${rs.ready?'Все игроки на месте':'Ждём игрока: '+esc(rs.miss)}</p><button ${rs.ready?'':'disabled'} onclick="send({t:'resume'})">Продолжить</button><button class="alt" onclick="send({t:'restart'})">Начать сначала</button>`
+    :`<p class="m">Партия была прервана</p><p class="m" style="margin-top:0">Хост решает: продолжить или начать сначала</p>`;
+  show(`<div class="c"><div class="hd"><h1>${S.you?'Вы гость':'Вы хост'}</h1>${chatRow(1)}</div>${row(me)}${row(op,1)}${S.note?`<p class="m">${esc(S.note)}</p>`:''}${pick}<a onclick="leave()">Выйти</a></div>`,'lobby');
 }
 function game(me,op){
   const play=S.ph==='play',mine=play&&S.turn===me.c,flip=me.c==='b',Lg=mine?S.L:[];
