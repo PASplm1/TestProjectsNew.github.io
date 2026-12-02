@@ -449,9 +449,25 @@ function recv(m){
   if(k>=0){if(t.slice(0,k)!=='checkers')return;m.t=t.slice(k+1)}
   if(m.t==='msg')return chatIn(m.m);
   if(m.t==='hist'){const n=CH.list.length;CH.list=Array.isArray(m.h)?m.h:[];if(CH.list.length<n){CH.unread=0;CH.bub=null}chatRender();return cupd()}
+  if(m.t==='ask')return askShow(m.n);
+  if(m.t==='askx'){const d=$('#am');d&&d.remove();return}
   if(m.t==='full'){host='';ws.close();return link('Комната занята')}
   if(m.t==='kicked'){host='';got=0;S=null;ws.close();chatReset();dock();return link('Хост исключил вас из комнаты')}
   S=m;got=1;S.t0=Date.now()-m.el;sel=-1;draw();
+}
+/* зритель и замена игрока */
+function askShow(n){
+  const o=$('#am');o&&o.remove();
+  const d=document.createElement('div');d.id='am';d.className='ov';d.style.zIndex=10;
+  d.innerHTML=`<div class="c"><h1 style="font-size:22px">Заменить вас?</h1><p class="m" style="margin:0">${esc(n)} хочет сыграть вместо вас</p><div class="two" style="margin-top:6px"><button onclick="askNo()">Отказать</button><button class="on" onclick="askNo(1)">Согласиться</button></div></div>`;
+  document.body.appendChild(d);
+}
+function askNo(y){const d=$('#am');d&&d.remove();send({t:y?'swapok':'swapno'})}
+const swap=i=>send({t:'swap',to:i});
+const spBtns=()=>`<div class="two">${S.pl.map((p,i)=>p?`<button style="font-size:14px;padding:11px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" onclick="swap(${i})">Вместо ${esc(p.n)}</button>`:'').join('')}</div>`;
+function lobbySp(){
+  pb=null;pd=[];lm=null;
+  show(`<div class="c"><div class="hd"><h1>Вы зритель</h1>${chatRow(1)}</div>${S.pl.map((p,i)=>p?`<div class="row"><span class="dot ${p.on?'on':''}"></span><b>${esc(p.n)}</b><i>${nm(p.c)}</i><button class="sm" onclick="swap(${i})">Заменить</button></div>`:'').join('')}${S.note?`<p class="m">${esc(S.note)}</p>`:''}<a onclick="leave()">Выйти</a></div>`,'lobby');
 }
 function kick(){
   const op=S&&S.pl[1];if(!op||S.you!==0||$('#km'))return;
@@ -558,7 +574,7 @@ function chatSend(){
 }
 function chatReset(){
   CH.list=[];CH.unread=0;CH.bub=null;clearTimeout(CH.tm);
-  $('#ci').value='';$('#cl').textContent='';chatClose(1);const k=$('#km');k&&k.remove();
+  $('#ci').value='';$('#cl').textContent='';chatClose(1);const k=$('#km');k&&k.remove();const am=$('#am');am&&am.remove();
 }
 function vv(){const v=window.visualViewport,w=$('#cw');if(!v||!w)return;w.style.height=v.height+'px';w.style.top=v.offsetTop+'px'}
 if(window.visualViewport){visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv)}
@@ -667,10 +683,10 @@ function auto(){
 
 /* ---------- отрисовка ---------- */
 function draw(){
-  const me=S.pl[S.you],op=S.pl[1-S.you];
+  const sp=!!S.sp,me=S.pl[sp?0:S.you],op=S.pl[sp?1:1-S.you];
   if(!me)return;
   document.body.dataset.turn=S.ph==='play'?(S.turn===me.c?'me':'op'):'';
-  S.ph==='lobby'?lobby(me,op):game(me,op);chatHead();
+  S.ph==='lobby'?(sp?lobbySp():lobby(me,op)):game(me,op);chatHead();
   dock();
 }
 function lobby(me,op){
@@ -683,7 +699,7 @@ function lobby(me,op){
   show(`<div class="c"><div class="hd"><h1>${S.you?'Вы гость':'Вы хост'}</h1>${chatRow(1)}</div>${row(me)}${row(op,1)}${S.note?`<p class="m">${esc(S.note)}</p>`:''}${pick}<a onclick="leave()">Выйти</a></div>`,'lobby');
 }
 function game(me,op){
-  const play=S.ph==='play',mine=play&&S.turn===me.c,flip=me.c==='b',Lg=mine?S.L:[];
+  const play=S.ph==='play',tm=play&&S.turn===me.c,mine=tm&&!S.sp,flip=me.c==='b',Lg=mine?S.L:[];
   if(mine&&S.cont>=0)sel=S.cont;
   const d=pb?diff(pb,S.b):null;if(d)lm=[d.from,d.to];
   const tg=Lg.filter(m=>m[0]===sel).map(m=>m[1]),fr=Lg.map(m=>m[0]);
@@ -694,11 +710,11 @@ function game(me,op){
   }
   const cn=c=>S.b.filter((p,i)=>p&&p.toLowerCase()===c&&!S.dead.includes(i)).length,
   bar=(p,a,m)=>`<div class="bar ${a?'a':''}">${LG?'':`<span class="dot ${p.on?'on':''}"></span>`}<span class="ch ${p.c}"></span><b ${m?'onclick="tt()"':''}>${esc(p.n)}</b><span class="cnt">${cn(p.c)}</span></div>`,
-  st=!play?'':mine?'Ваш ход':LG?'Бот думает…':'Ход: '+esc(op.n),
-  ov=play?'':`<div class="ov"><div class="c"><div class="hd"><h1>${S.win===me.c?'Вы победили':'Победа: '+esc(op.n)}</h1>${chatRow(1)}</div><p class="m">Время партии ${fmt(S.el)}</p><button onclick="send({t:'reset'})">Заново</button><a onclick="leave()">Выйти</a></div></div>`;
-  const html=`<div class="gw"><div class="gu">${chatRow()}<div class="top tl"><div class="lc">${bar(op,play&&!mine)}</div><div class="rt">${S.you===0&&!LG?'<button class="sm" onclick="kick()">Выгнать</button>':''}<time id="tm"></time></div></div></div><div class="bd">${h}</div><div class="gl"><div class="top">${bar(me,mine,1)}<span class="st">${st}</span></div><div class="c"><a onclick="leave()">Выйти</a></div></div></div>${ov}`;
+  st=!play?'':S.sp?'Ход: '+esc(tm?me.n:op.n):mine?'Ваш ход':LG?'Бот думает…':'Ход: '+esc(op.n),
+  ov=play?'':`<div class="ov"><div class="c"><div class="hd"><h1>${S.sp?'Победа: '+esc(S.win===me.c?me.n:op.n):S.win===me.c?'Вы победили':'Победа: '+esc(op.n)}</h1>${chatRow(1)}</div><p class="m">Время партии ${fmt(S.el)}</p>${S.sp?spBtns():`<button onclick="send({t:'reset'})">Заново</button>`}<a onclick="leave()">Выйти</a></div></div>`;
+  const html=`<div class="gw"><div class="gu">${chatRow()}<div class="top tl"><div class="lc">${bar(op,play&&!tm)}</div><div class="rt">${S.you===0&&!LG?'<button class="sm" onclick="kick()">Выгнать</button>':''}<time id="tm"></time></div></div></div><div class="bd">${h}</div><div class="gl"><div class="top">${bar(me,tm,1)}<span class="st">${st}</span></div><div class="c">${S.sp?spBtns():''}<a onclick="leave()">Выйти</a></div></div></div>${ov}`;
   const sg=[flip,me.n,op.n,me.c,op.c,S.you,LG?1:0].join('|');
-  if(play&&sg===sig&&SQ[0]&&SQ[0].isConnected&&!$('.ov'))patch(tg,fr,d,mine,me,op,cn,st);
+  if(play&&sg===sig&&SQ[0]&&SQ[0].isConnected&&!$('.ov'))patch(tg,fr,d,tm,me,op,cn,st);
   else{show(html,'game');sig=sg;SQ=[];A.querySelectorAll('.s').forEach(s=>SQ[+s.dataset.i]=s)}
   tick();fx(d);auto();
 }
@@ -754,7 +770,7 @@ function fx(d){
   });
 }
 function tap(i){
-  if(!S||S.ph!=='play'||S.turn!==S.pl[S.you].c)return;
+  if(!S||S.sp||S.ph!=='play'||S.turn!==S.pl[S.you].c)return;
   if(sel>=0&&S.L.some(m=>m[0]===sel&&m[1]===i))return send({t:'move',f:sel,to:i});
   if(S.cont<0){sel=S.L.some(m=>m[0]===i)?i:-1;paint()}
 }
