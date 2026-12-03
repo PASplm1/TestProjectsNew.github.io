@@ -111,20 +111,20 @@ em{position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:var(-
 @media(prefers-reduced-motion:reduce){.spin{animation:spin 6s linear infinite!important}.spin .ar{animation:ar 4.8s cubic-bezier(.4,0,.6,1) infinite!important}}
 /* лобби: список игроков, плавно растущий до 4, и блок «Режим 2 на 2» с переключателем */
 .pl{display:flex;flex-direction:column}.pl>.row+.row{margin-top:12px}
-/* включение: сначала список полностью растягивается (.6s), и только потом блоки 3 и 4 выезжают из-под предыдущих (3-й крупнее 4-го, в конце все одинаковые); выключение — наоборот: сначала блоки уходят (.8s), потом список сворачивается */
+/* включение: сначала список полностью растягивается (.4s), и только потом блоки 3 и 4 выезжают из-под предыдущих (3-й крупнее 4-го, в конце все одинаковые); выключение — наоборот: сначала блоки уходят (.8s), потом список сворачивается */
 .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.32,.72,.24,1) .8s}
-.more.on{grid-template-rows:1fr;transition:grid-template-rows .6s cubic-bezier(.32,.72,.24,1) 0s}
+.more.on{grid-template-rows:1fr;transition:grid-template-rows .4s cubic-bezier(.32,.72,.24,1) 0s}
 .more>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px}
 .more .row{transform-origin:50% 0;opacity:0;will-change:transform,opacity;transition:transform .8s cubic-bezier(.32,.72,.24,1),opacity .6s ease}
 .more .row:first-child{margin-top:12px;z-index:2;transform:translateY(-40%) scale(.82)}
 .more .row:last-child{z-index:1;transform:translateY(calc(-100% - 12px)) scale(.66)}
-.more.on .row{opacity:1;transform:none;transition:transform 1.04s cubic-bezier(.32,.72,.24,1) .6s,opacity .78s ease .6s}
-.row .sp{width:90px;flex:none}
-.sw{--sw:#d4d4cf;position:relative;flex:none;width:90px;height:44px;margin:-11px 0;border-radius:22px;background:var(--sw);cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:background .35s ease,box-shadow .2s}
+.more.on .row{opacity:1;transform:none;transition:transform 1.04s cubic-bezier(.32,.72,.24,1) .4s,opacity .78s ease .4s}
+.row .sp{width:63px;flex:none}
+.sw{--sw:#d4d4cf;position:relative;flex:none;width:63px;height:31px;margin:-5px 0;border-radius:16px;background:var(--sw);cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:background .35s ease,box-shadow .2s}
 @media(prefers-color-scheme:dark){.sw{--sw:#5b5b63}}
 .sw.on{background:#30d158}
-.sw .k{will-change:left,transform;position:absolute;top:4px;left:4px;width:54px;height:36px;border-radius:18px;background:#fff;box-shadow:0 2px 5px #0003;transition:left .5s cubic-bezier(.25,.9,.3,1)}
-.sw.on .k{left:32px}
+.sw .k{will-change:left,transform;position:absolute;top:3px;left:3px;width:38px;height:25px;border-radius:13px;background:#fff;box-shadow:0 2px 5px #0003;transition:left .5s cubic-bezier(.25,.9,.3,1)}
+.sw.on .k{left:22px}
 .sw:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
 .chr{display:flex;align-items:center;gap:8px;height:38px;width:100%;justify-content:flex-start}
 .tl{align-items:flex-end}.rt{min-height:32px}
