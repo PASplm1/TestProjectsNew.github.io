@@ -111,16 +111,20 @@ em{position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:var(-
 @media(prefers-reduced-motion:reduce){.spin{animation:spin 6s linear infinite!important}.spin .ar{animation:ar 4.8s cubic-bezier(.4,0,.6,1) infinite!important}}
 /* лобби: список игроков, плавно растущий до 4, и блок «Режим 2 на 2» с переключателем */
 .pl{display:flex;flex-direction:column}.pl>.row+.row{margin-top:12px}
-.more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.25,.9,.3,1),opacity .4s ease}
-.more.on{grid-template-rows:1fr;opacity:1}
+/* появление: сначала раскрывается место под списком, затем 3-й и 4-й блоки выезжают из-под предыдущих и растут до обычного размера (3-й крупнее 4-го); закрытие — в обратном порядке */
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.25,.9,.3,1) .45s}
+.more.on{grid-template-rows:1fr;transition-delay:0s}
 .more>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px}
-.more .row:first-child{margin-top:12px}
-.row.md{padding:8px 16px}.row .sp{width:60px;flex:none}
-.sw{--sw:#d4d4cf;position:relative;flex:none;width:60px;height:34px;border-radius:17px;background:var(--sw);cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:background .35s ease,box-shadow .2s}
+.more .row{transform-origin:50% 0;opacity:0;transition:transform .6s cubic-bezier(.25,.9,.3,1),opacity .35s ease}
+.more .row:first-child{margin-top:12px;z-index:2;transform:translateY(-100%) scale(.55)}
+.more .row:last-child{z-index:1;transform:translateY(calc(-200% - 24px)) scale(.3)}
+.more.on .row{opacity:1;transform:none;transition-delay:.45s}
+.row.md{padding:8px 16px}.row .sp{width:76px;flex:none}
+.sw{--sw:#d4d4cf;position:relative;flex:none;width:76px;height:36px;border-radius:18px;background:var(--sw);cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:background .35s ease,box-shadow .2s}
 @media(prefers-color-scheme:dark){.sw{--sw:#5b5b63}}
-.sw.on{background:#4caf6a}
-.sw .k{position:absolute;top:3px;left:3px;width:34px;height:28px;border-radius:14px;background:#fff;box-shadow:0 2px 5px #0003;transition:left .5s cubic-bezier(.25,.9,.3,1)}
-.sw.on .k{left:23px}
+.sw.on{background:#30d158}
+.sw .k{position:absolute;top:3px;left:3px;width:46px;height:30px;border-radius:15px;background:#fff;box-shadow:0 2px 5px #0003;transition:left .5s cubic-bezier(.25,.9,.3,1)}
+.sw.on .k{left:27px}
 .sw:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
 .chr{display:flex;align-items:center;gap:8px;height:38px;width:100%;justify-content:flex-start}
 .tl{align-items:flex-end}.rt{min-height:32px}
@@ -713,9 +717,9 @@ function draw(){
 function lobby(me,op){
   pb=null;pd=[];lm=null;
   const bt=c=>`<button class="${me.c===c?'on':''}" ${op&&op.c===c?'disabled':''} onclick="send({t:'color',c:'${me.c===c?'':c}'})">${nm(c)}</button>`,
-  row=(p,k)=>`<div class="row ${p?'':'w'}"><span class="dot ${p&&p.on?'on':''}"></span><b>${p?esc(p.n):'Ждём соперника…'}</b><i>${p?(p===S.pl[0]?'Хост':'Гость'):''}</i>${p&&k&&S.you===0?'<button class="sm" onclick="kick()">Выгнать</button>':''}</div>`;
+  row=(p,k)=>`<div class="row ${p?'':'w'}"><span class="dot ${p&&p.on?'on':''}"></span><b>${p?esc(p.n):'Ждём игрока…'}</b><i>${p?(p===S.pl[0]?'Хост':'Гость'):''}</i>${p&&k&&S.you===0?'<button class="sm" onclick="kick()">Выгнать</button>':''}</div>`;
   const wr='<div class="row w"><span class="dot"></span><b>Ждём игрока…</b><i></i></div>',
-  md=`<div class="row md"><span class="sp"></span><b>Режим 2 на 2</b><div class="sw${m22?' on':''}" role="switch" tabindex="0" aria-checked="${!!m22}" aria-label="Режим 2 на 2" onclick="mode22(this)" onkeydown="(event.key===' '||event.key==='Enter')&&(event.preventDefault(),mode22(this))"><span class="k"></span></div></div>`;
+  md=`<p class="m">Режим</p><div class="row md"><span class="sp"></span><b>Режим 2 на 2</b><div class="sw${m22?' on':''}" role="switch" tabindex="0" aria-checked="${!!m22}" aria-label="Режим 2 на 2" onclick="mode22(this)" onkeydown="(event.key===' '||event.key==='Enter')&&(event.preventDefault(),mode22(this))"><span class="k"></span></div></div>`;
   const rs=S.rs,pick=!rs?`<p class="m">Выберите цвет</p><div class="seg">${bt('w')}${bt('b')}</div>`
     :S.you===0?`<p class="m">Партия была прервана</p><p class="m" style="margin-top:0">${rs.ready?'Все игроки на месте':'Ждём игрока: '+esc(rs.miss)}</p><button ${rs.ready?'':'disabled'} onclick="send({t:'resume'})">Продолжить</button><button class="alt" onclick="send({t:'restart'})">Начать сначала</button>`
     :`<p class="m">Партия была прервана</p><p class="m" style="margin-top:0">Хост решает: продолжить или начать сначала</p>`;
