@@ -113,13 +113,13 @@ em{position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:var(-
 .pl{display:flex;flex-direction:column}.pl>.row+.row{margin-top:12px}
 /* список растягивается и блоки 3 и 4 выезжают из-под предыдущих одновременно с этим (3-й крупнее 4-го, в конце все одинаковые); закрытие — то же в обратную сторону */
 .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .8s cubic-bezier(.4,0,.2,1)}
-.more.on{grid-template-rows:1fr}
+.more.on{grid-template-rows:1fr;transition-duration:1.04s}
 .more>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px}
 .more .row{transform-origin:50% 0;opacity:0;transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .28s ease-in}
 .more .row:first-child{margin-top:12px;z-index:2;transform:translateY(-40%) scale(.82)}
 .more .row:last-child{z-index:1;transform:translateY(calc(-100% - 12px)) scale(.66)}
-.more.on .row{opacity:1;transform:none;transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .4s ease-out}
-.row.md{padding:6px 14px;gap:8px}.row.md b{font-size:13px}.row .sp{width:50px;flex:none}
+.more.on .row{opacity:1;transform:none;transition:transform 1.04s cubic-bezier(.4,0,.2,1),opacity .52s ease-out}
+.row.md{padding:10px 16px}.row .sp{width:50px;flex:none}
 .sw{--sw:#d4d4cf;position:relative;flex:none;width:50px;height:24px;border-radius:12px;background:var(--sw);cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:background .35s ease,box-shadow .2s}
 @media(prefers-color-scheme:dark){.sw{--sw:#5b5b63}}
 .sw.on{background:#30d158}
